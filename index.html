@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arcade Secret Message - Kriptografi</title>
+  <!-- Google Fonts: Pixel Style -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #2b0938;
+      --card-bg: #1a0524;
+      --accent-yellow: #facc15;
+      --accent-pink: #ff2a85;
+      --accent-cyan: #00f0ff;
+      --text-color: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'VT323', monospace;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      background-image: 
+        radial-gradient(#3f1252 15%, transparent 16%),
+        radial-gradient(#3f1252 15%, transparent 16%);
+      background-size: 30px 30px;
+      background-position: 0 0, 15px 15px;
+      color: var(--text-color);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .arcade-container {
+      background-color: var(--card-bg);
+      border: 4px solid var(--accent-pink);
+      box-shadow: 
+        0 0 0 4px #000,
+        8px 8px 0px 4px var(--accent-cyan);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 650px;
+      padding: 25px;
+    }
+
+    .header-title {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 18px;
+      color: var(--accent-yellow);
+      text-align: center;
+      text-shadow: 3px 3px 0px #ff2a85;
+      margin-bottom: 25px;
+      line-height: 1.5;
+    }
+
+    .shift-control {
+      background: #0d0214;
+      border: 3px solid var(--accent-cyan);
+      padding: 15px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .shift-title {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 11px;
+      color: var(--accent-cyan);
+    }
+
+    .shift-buttons {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .pixel-btn {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 16px;
+      background: var(--accent-pink);
+      color: #fff;
+      border: none;
+      box-shadow: 3px 3px 0px #000;
+      padding: 10px 15px;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .pixel-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #000;
+    }
+
+    .shift-value {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 22px;
+      color: var(--accent-yellow);
+      width: 50px;
+      text-align: center;
+    }
+
+    .io-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .input-box, .output-box {
+      background: #000;
+      border: 3px solid #fff;
+      padding: 15px;
+      position: relative;
+    }
+
+    .box-label {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 10px;
+      position: absolute;
+      top: -12px;
+      left: 10px;
+      background: var(--accent-pink);
+      color: #fff;
+      padding: 2px 8px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 90px;
+      background: transparent;
+      border: none;
+      color: #00f0ff;
+      font-size: 22px;
+      outline: none;
+      resize: none;
+    }
+
+    .result-text {
+      min-height: 90px;
+      color: var(--accent-yellow);
+      font-size: 24px;
+      word-break: break-all;
+    }
+
+    .live-preview {
+      margin-top: 20px;
+      background: #0d0214;
+      border: 2px dashed var(--accent-yellow);
+      padding: 12px;
+      text-align: center;
+      font-size: 20px;
+      color: #fff;
+    }
+
+    .copy-btn {
+      width: 100%;
+      margin-top: 15px;
+      background: var(--accent-cyan);
+      color: #000;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 12px;
+      padding: 12px;
+      border: none;
+      box-shadow: 4px 4px 0px #000;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="arcade-container">
+    <div class="header-title">★ SECRET CODE ★<br>CAESAR CIPHER</div>
+
+    <!-- Shift Selector (D-Pad Style) -->
+    <div class="shift-control">
+      <div class="shift-title">ATUR KELIPATAN GESER (SHIFT)</div>
+      <div class="shift-buttons">
+        <button class="pixel-btn" onclick="changeShift(-1)">◄</button>
+        <span class="shift-value" id="shiftVal">1</span>
+        <button class="pixel-btn" onclick="changeShift(1)">►</button>
+      </div>
+    </div>
+
+    <!-- Input Output -->
+    <div class="io-section">
+      <div class="input-box">
+        <span class="box-label">INPUT TEKS ASLI</span>
+        <textarea id="inputText" placeholder="Ketik pesan di sini..." oninput="processCipher()"></textarea>
+      </div>
+
+      <div class="output-box">
+        <span class="box-label">HASIL PESAN RAHASIA</span>
+        <div id="outputText" class="result-text">-</div>
+      </div>
+    </div>
+
+    <!-- Mini Indicator -->
+    <div class="live-preview" id="previewText">
+      Peta Geser: A ➔ B (Geser +1)
+    </div>
+
+    <button class="copy-btn" onclick="copyResult()">[ SALIN PESAN RAHASIA ]</button>
+  </div>
+
+  <script>
+    let currentShift = 1;
+
+    function changeShift(amount) {
+      currentShift += amount;
+      if (currentShift < 1) currentShift = 25;
+      if (currentShift > 25) currentShift = 1;
+      
+      document.getElementById('shiftVal').innerText = currentShift;
+      
+      // Update preview indicator
+      let sampleChar = String.fromCharCode(65 + currentShift);
+      document.getElementById('previewText').innerText = `Peta Geser: A ➔ ${sampleChar} (Geser +${currentShift})`;
+      
+      processCipher();
+    }
+
+    function processCipher() {
+      const input = document.getElementById('inputText').value;
+      let result = '';
+
+      for (let i = 0; i < input.length; i++) {
+        let char = input[i];
+
+        // Huruf Kapital
+        if (char >= 'A' && char <= 'Z') {
+          let code = ((char.charCodeAt(0) - 65 + currentShift) % 26) + 65;
+          result += String.fromCharCode(code);
+        }
+        // Huruf Kecil
+        else if (char >= 'a' && char <= 'z') {
+          let code = ((char.charCodeAt(0) - 97 + currentShift) % 26) + 97;
+          result += String.fromCharCode(code);
+        }
+        // Karakter Lain (Spasi/Simbol)
+        else {
+          result += char;
+        }
+      }
+
+      document.getElementById('outputText').innerText = result || '-';
+    }
+
+    function copyResult() {
+      const text = document.getElementById('outputText').innerText;
+      if (text !== '-') {
+        navigator.clipboard.writeText(text);
+        alert("Pesan rahasia berhasil disalin!");
+      }
+    }
+  </script>
+
+</body>
+</html>
