@@ -3,266 +3,596 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Arcade Secret Message - Kriptografi</title>
-  <!-- Google Fonts: Pixel Style -->
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
+  <title>Lavender Cipher - Kriptografi</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <style>
     :root {
-      --bg-color: #2b0938;
-      --card-bg: #1a0524;
-      --accent-yellow: #facc15;
-      --accent-pink: #ff2a85;
-      --accent-cyan: #00f0ff;
-      --text-color: #ffffff;
+      --pink: #e98bb5;
+      --pink-soft: #f8dce9;
+      --purple: #9b7ede;
+      --purple-dark: #6f55a8;
+      --lavender: #f0e9ff;
+      --white: #ffffff;
+      --text: #514660;
+      --muted: #958ba3;
+      --background: #faf6ff;
     }
 
     * {
       box-sizing: border-box;
-      font-family: 'VT323', monospace;
     }
 
     body {
-      background-color: var(--bg-color);
-      background-image: 
-        radial-gradient(#3f1252 15%, transparent 16%),
-        radial-gradient(#3f1252 15%, transparent 16%);
-      background-size: 30px 30px;
-      background-position: 0 0, 15px 15px;
-      color: var(--text-color);
-      min-height: 100vh;
       margin: 0;
+      min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 20px;
-    }
-
-    .arcade-container {
-      background-color: var(--card-bg);
-      border: 4px solid var(--accent-pink);
-      box-shadow: 
-        0 0 0 4px #000,
-        8px 8px 0px 4px var(--accent-cyan);
-      border-radius: 10px;
-      width: 100%;
-      max-width: 650px;
       padding: 25px;
+
+      font-family: 'Poppins', sans-serif;
+      color: var(--text);
+
+      background:
+        radial-gradient(circle at 10% 15%, #f7d9e9 0, transparent 22%),
+        radial-gradient(circle at 90% 80%, #e4d8fa 0, transparent 25%),
+        var(--background);
     }
 
-    .header-title {
-      font-family: 'Press Start 2P', cursive;
-      font-size: 18px;
-      color: var(--accent-yellow);
+    .container {
+      width: 100%;
+      max-width: 700px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #eadff4;
+      border-radius: 28px;
+      padding: 32px;
+      box-shadow: 0 18px 50px rgba(111, 85, 168, 0.15);
+    }
+
+    .heading {
       text-align: center;
-      text-shadow: 3px 3px 0px #ff2a85;
       margin-bottom: 25px;
-      line-height: 1.5;
+    }
+
+    .icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 12px;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--pink-soft), var(--lavender));
+      color: var(--purple);
+      font-size: 27px;
+    }
+
+    .heading h1 {
+      margin: 0;
+      color: var(--purple-dark);
+      font-size: 27px;
+      font-weight: 700;
+    }
+
+    .heading p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .identity {
+      padding: 13px 18px;
+      margin-bottom: 22px;
+
+      text-align: center;
+      border-radius: 14px;
+      background: #fcf8ff;
+      border: 1px solid #eee5f8;
+
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .identity strong {
+      color: var(--purple-dark);
+    }
+
+    .settings {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      padding: 18px 20px;
+      margin-bottom: 20px;
+
+      border-radius: 17px;
+      background: linear-gradient(135deg, #fff3f8, #f4efff);
+      border: 1px solid #eadff3;
+    }
+
+    .setting-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--purple-dark);
+    }
+
+    .setting-text span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 400;
     }
 
     .shift-control {
-      background: #0d0214;
-      border: 3px solid var(--accent-cyan);
-      padding: 15px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .shift-title {
-      font-family: 'Press Start 2P', cursive;
-      font-size: 11px;
-      color: var(--accent-cyan);
-    }
-
-    .shift-buttons {
       display: flex;
       align-items: center;
-      gap: 15px;
+      gap: 9px;
     }
 
-    .pixel-btn {
-      font-family: 'Press Start 2P', cursive;
-      font-size: 16px;
-      background: var(--accent-pink);
-      color: #fff;
+    .shift-button {
+      width: 38px;
+      height: 38px;
+
       border: none;
-      box-shadow: 3px 3px 0px #000;
-      padding: 10px 15px;
+      border-radius: 11px;
+
+      background: var(--purple);
+      color: white;
+
+      font-size: 19px;
       cursor: pointer;
-      transition: transform 0.1s;
+
+      transition: 0.2s;
     }
 
-    .pixel-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0px #000;
+    .shift-button:hover {
+      background: var(--purple-dark);
+      transform: translateY(-2px);
     }
 
-    .shift-value {
-      font-family: 'Press Start 2P', cursive;
-      font-size: 22px;
-      color: var(--accent-yellow);
-      width: 50px;
+    .shift-number {
+      min-width: 35px;
       text-align: center;
+
+      color: var(--pink);
+      font-size: 19px;
+      font-weight: 700;
     }
 
-    .io-section {
+    .mode {
       display: flex;
-      flex-direction: column;
-      gap: 20px;
+      gap: 10px;
+      margin-bottom: 20px;
     }
 
-    .input-box, .output-box {
-      background: #000;
-      border: 3px solid #fff;
-      padding: 15px;
-      position: relative;
+    .mode button {
+      flex: 1;
+      padding: 11px;
+
+      border: 1px solid #e8dced;
+      border-radius: 12px;
+
+      background: white;
+      color: var(--muted);
+
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+
+      cursor: pointer;
+      transition: 0.2s;
     }
 
-    .box-label {
-      font-family: 'Press Start 2P', cursive;
-      font-size: 10px;
-      position: absolute;
-      top: -12px;
-      left: 10px;
-      background: var(--accent-pink);
-      color: #fff;
-      padding: 2px 8px;
+    .mode button.active {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: white;
+      box-shadow: 0 6px 15px rgba(155, 126, 222, 0.25);
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field-title {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+
+      color: var(--purple-dark);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .field-title span {
+      color: var(--muted);
+      font-weight: 400;
     }
 
     textarea {
       width: 100%;
-      height: 90px;
-      background: transparent;
-      border: none;
-      color: #00f0ff;
-      font-size: 22px;
+      height: 125px;
+
+      padding: 15px;
+
+      border: 1px solid #e5ddec;
+      border-radius: 15px;
+
+      background: #fdfbff;
+      color: var(--text);
+
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+
       outline: none;
-      resize: none;
+      resize: vertical;
+
+      transition: 0.2s;
     }
 
-    .result-text {
-      min-height: 90px;
-      color: var(--accent-yellow);
-      font-size: 24px;
-      word-break: break-all;
+    textarea:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(155, 126, 222, 0.12);
     }
 
-    .live-preview {
-      margin-top: 20px;
-      background: #0d0214;
-      border: 2px dashed var(--accent-yellow);
-      padding: 12px;
+    .result {
+      min-height: 125px;
+
+      padding: 15px;
+
+      border-radius: 15px;
+      border: 1px solid #e6d9f2;
+
+      background: linear-gradient(135deg, #fcf8ff, #fff7fa);
+
+      color: var(--purple-dark);
+      font-size: 13px;
+
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .info {
+      padding: 13px;
+      margin-top: 5px;
+
       text-align: center;
-      font-size: 20px;
-      color: #fff;
+
+      border-radius: 12px;
+      background: #faf5ff;
+
+      color: var(--muted);
+      font-size: 11px;
     }
 
-    .copy-btn {
+    .copy {
       width: 100%;
-      margin-top: 15px;
-      background: var(--accent-cyan);
-      color: #000;
-      font-family: 'Press Start 2P', cursive;
-      font-size: 12px;
-      padding: 12px;
+      margin-top: 18px;
+      padding: 13px;
+
       border: none;
-      box-shadow: 4px 4px 0px #000;
+      border-radius: 13px;
+
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: white;
+
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+
       cursor: pointer;
+
+      box-shadow: 0 7px 18px rgba(155, 126, 222, 0.25);
+      transition: 0.2s;
     }
 
-    .copy-btn:hover {
-      background: #fff;
+    .copy:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(155, 126, 222, 0.32);
+    }
+
+    .footer {
+      margin-top: 18px;
+      text-align: center;
+      color: #aaa0b4;
+      font-size: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 22px;
+      }
+
+      .settings {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+      }
+
+      .heading h1 {
+        font-size: 23px;
+      }
     }
   </style>
 </head>
+
 <body>
 
-  <div class="arcade-container">
-    <div class="header-title">★ SECRET CODE ★<br>CAESAR CIPHER</div>
+  <div class="container">
 
-    <!-- Shift Selector (D-Pad Style) -->
-    <div class="shift-control">
-      <div class="shift-title">ATUR KELIPATAN GESER (SHIFT)</div>
-      <div class="shift-buttons">
-        <button class="pixel-btn" onclick="changeShift(-1)">◄</button>
-        <span class="shift-value" id="shiftVal">1</span>
-        <button class="pixel-btn" onclick="changeShift(1)">►</button>
-      </div>
+    <div class="heading">
+      <div class="icon">🔐</div>
+
+      <h1>Lavender Cipher</h1>
+
+      <p>Simple Caesar Cipher untuk pesan rahasia</p>
     </div>
 
-    <!-- Input Output -->
-    <div class="io-section">
-      <div class="input-box">
-        <span class="box-label">INPUT TEKS ASLI</span>
-        <textarea id="inputText" placeholder="Ketik pesan di sini..." oninput="processCipher()"></textarea>
-      </div>
-
-      <div class="output-box">
-        <span class="box-label">HASIL PESAN RAHASIA</span>
-        <div id="outputText" class="result-text">-</div>
-      </div>
+    <div class="identity">
+      Tugas Kriptografi &nbsp;•&nbsp;
+      <strong>Caesar Cipher</strong>
     </div>
 
-    <!-- Mini Indicator -->
-    <div class="live-preview" id="previewText">
-      Peta Geser: A ➔ B (Geser +1)
+    <div class="settings">
+
+      <div class="setting-text">
+        Atur Pergeseran
+        <span>Pilih jumlah huruf yang akan digeser</span>
+      </div>
+
+      <div class="shift-control">
+
+        <button class="shift-button" onclick="ubahShift(-1)">
+          −
+        </button>
+
+        <div id="shiftNumber" class="shift-number">
+          3
+        </div>
+
+        <button class="shift-button" onclick="ubahShift(1)">
+          +
+        </button>
+
+      </div>
+
     </div>
 
-    <button class="copy-btn" onclick="copyResult()">[ SALIN PESAN RAHASIA ]</button>
+    <div class="mode">
+
+      <button
+        id="encryptButton"
+        class="active"
+        onclick="ubahMode('encrypt')">
+        ✨ ENKRIPSI
+      </button>
+
+      <button
+        id="decryptButton"
+        onclick="ubahMode('decrypt')">
+        🔓 DEKRIPSI
+      </button>
+
+    </div>
+
+    <div class="field">
+
+      <div class="field-title">
+        Pesan Masukan
+        <span>Tulis pesan di bawah</span>
+      </div>
+
+      <textarea
+        id="inputText"
+        placeholder="Contoh: Halo, ini pesan rahasia..."
+        oninput="prosesCipher()"
+      ></textarea>
+
+    </div>
+
+    <div class="field">
+
+      <div class="field-title">
+        Hasil
+        <span>Pesan yang telah diproses</span>
+      </div>
+
+      <div id="resultText" class="result">
+        Belum ada pesan...
+      </div>
+
+    </div>
+
+    <div id="mapping" class="info">
+      A → D &nbsp; • &nbsp; Pergeseran +3
+    </div>
+
+    <button class="copy" onclick="salinHasil()">
+      ♡ SALIN HASIL PESAN
+    </button>
+
+    <div class="footer">
+      Caesar Cipher • Kriptografi
+    </div>
+
   </div>
 
   <script>
-    let currentShift = 1;
 
-    function changeShift(amount) {
-      currentShift += amount;
-      if (currentShift < 1) currentShift = 25;
-      if (currentShift > 25) currentShift = 1;
-      
-      document.getElementById('shiftVal').innerText = currentShift;
-      
-      // Update preview indicator
-      let sampleChar = String.fromCharCode(65 + currentShift);
-      document.getElementById('previewText').innerText = `Peta Geser: A ➔ ${sampleChar} (Geser +${currentShift})`;
-      
-      processCipher();
-    }
+    let shift = 3;
+    let mode = "encrypt";
 
-    function processCipher() {
-      const input = document.getElementById('inputText').value;
-      let result = '';
+    function ubahShift(nilai) {
 
-      for (let i = 0; i < input.length; i++) {
-        let char = input[i];
+      shift += nilai;
 
-        // Huruf Kapital
-        if (char >= 'A' && char <= 'Z') {
-          let code = ((char.charCodeAt(0) - 65 + currentShift) % 26) + 65;
-          result += String.fromCharCode(code);
-        }
-        // Huruf Kecil
-        else if (char >= 'a' && char <= 'z') {
-          let code = ((char.charCodeAt(0) - 97 + currentShift) % 26) + 97;
-          result += String.fromCharCode(code);
-        }
-        // Karakter Lain (Spasi/Simbol)
-        else {
-          result += char;
-        }
+      if (shift > 25) {
+        shift = 1;
       }
 
-      document.getElementById('outputText').innerText = result || '-';
+      if (shift < 1) {
+        shift = 25;
+      }
+
+      document.getElementById("shiftNumber").textContent = shift;
+
+      updateMapping();
+      prosesCipher();
     }
 
-    function copyResult() {
-      const text = document.getElementById('outputText').innerText;
-      if (text !== '-') {
-        navigator.clipboard.writeText(text);
-        alert("Pesan rahasia berhasil disalin!");
+
+    function ubahMode(pilihan) {
+
+      mode = pilihan;
+
+      document
+        .getElementById("encryptButton")
+        .classList.remove("active");
+
+      document
+        .getElementById("decryptButton")
+        .classList.remove("active");
+
+
+      if (mode === "encrypt") {
+
+        document
+          .getElementById("encryptButton")
+          .classList.add("active");
+
+      } else {
+
+        document
+          .getElementById("decryptButton")
+          .classList.add("active");
+
       }
+
+      updateMapping();
+      prosesCipher();
     }
+
+
+    function geserHuruf(huruf) {
+
+      const kode = huruf.charCodeAt(0);
+
+      let jumlahGeser;
+
+      if (mode === "encrypt") {
+        jumlahGeser = shift;
+      } else {
+        jumlahGeser = -shift;
+      }
+
+
+      if (kode >= 65 && kode <= 90) {
+
+        return String.fromCharCode(
+          ((kode - 65 + jumlahGeser + 26) % 26) + 65
+        );
+
+      }
+
+
+      if (kode >= 97 && kode <= 122) {
+
+        return String.fromCharCode(
+          ((kode - 97 + jumlahGeser + 26) % 26) + 97
+        );
+
+      }
+
+
+      return huruf;
+    }
+
+
+    function prosesCipher() {
+
+      const teks =
+        document.getElementById("inputText").value;
+
+
+      if (teks === "") {
+
+        document.getElementById("resultText").textContent =
+          "Belum ada pesan...";
+
+        return;
+      }
+
+
+      let hasil = "";
+
+
+      for (let i = 0; i < teks.length; i++) {
+
+        hasil += geserHuruf(teks[i]);
+
+      }
+
+
+      document.getElementById("resultText").textContent =
+        hasil;
+    }
+
+
+    function updateMapping() {
+
+      let pergeseran;
+
+      if (mode === "encrypt") {
+        pergeseran = shift;
+      } else {
+        pergeseran = -shift;
+      }
+
+
+      const hasil =
+        ((65 - 65 + pergeseran + 26) % 26) + 65;
+
+
+      const huruf =
+        String.fromCharCode(hasil);
+
+
+      const tanda =
+        mode === "encrypt" ? "+" : "-";
+
+
+      document.getElementById("mapping").textContent =
+        "A → " + huruf +
+        "   •   Pergeseran " +
+        tanda + shift;
+    }
+
+
+    function salinHasil() {
+
+      const hasil =
+        document.getElementById("resultText").textContent;
+
+
+      if (hasil === "Belum ada pesan...") {
+
+        alert("Belum ada hasil yang bisa disalin.");
+
+        return;
+      }
+
+
+      navigator.clipboard.writeText(hasil);
+
+      alert("Pesan berhasil disalin ♡");
+    }
+
   </script>
 
 </body>
