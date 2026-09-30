@@ -102,6 +102,43 @@
       color: var(--purple-dark);
     }
 
+    .cipher-choice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      border-radius: 15px;
+      background: #fcf8ff;
+      border: 1px solid #eee5f8;
+    }
+
+    .cipher-choice label {
+      color: var(--purple-dark);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cipher-choice select {
+      min-width: 190px;
+      padding: 9px 12px;
+      border: 1px solid #e8dced;
+      border-radius: 11px;
+      background: white;
+      color: var(--purple-dark);
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .cipher-choice select:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(155, 126, 222, 0.12);
+    }
+
     .settings {
       display: flex;
       justify-content: space-between;
@@ -309,6 +346,15 @@
         padding: 22px;
       }
 
+      .cipher-choice {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .cipher-choice select {
+        width: 100%;
+      }
+
       .settings {
         flex-direction: column;
         gap: 15px;
@@ -331,15 +377,24 @@
 
       <h1>Lavender Cipher</h1>
 
-      <p>Simple Caesar Cipher untuk pesan rahasia</p>
+      <p>Simple Cipher untuk pesan rahasia</p>
     </div>
 
     <div class="identity">
       Tugas Kriptografi &nbsp;•&nbsp;
-      <strong>Caesar Cipher</strong>
+      <strong id="cipherName">Caesar Cipher</strong>
     </div>
 
-    <div class="settings">
+    <div class="cipher-choice">
+      <label for="cipherType">Pilih Jenis Cipher</label>
+
+      <select id="cipherType" onchange="ubahCipher()">
+        <option value="caesar">Caesar Cipher</option>
+        <option value="atbash">Atbash</option>
+      </select>
+    </div>
+
+    <div class="settings" id="shiftSettings">
 
       <div class="setting-text">
         Atur Pergeseran
@@ -427,6 +482,42 @@
 
     let shift = 3;
     let mode = "encrypt";
+    let cipherType = "caesar";
+
+
+    function ubahCipher() {
+
+      cipherType =
+        document.getElementById("cipherType").value;
+
+      const shiftSettings =
+        document.getElementById("shiftSettings");
+
+      const cipherName =
+        document.getElementById("cipherName");
+
+      const footer =
+        document.querySelector(".footer");
+
+
+      if (cipherType === "atbash") {
+
+        shiftSettings.style.display = "none";
+        cipherName.textContent = "Atbash";
+        footer.textContent = "Atbash Cipher • Kriptografi";
+
+      } else {
+
+        shiftSettings.style.display = "flex";
+        cipherName.textContent = "Caesar Cipher";
+        footer.textContent = "Caesar Cipher • Kriptografi";
+
+      }
+
+      updateMapping();
+      prosesCipher();
+    }
+
 
     function ubahShift(nilai) {
 
@@ -483,6 +574,28 @@
 
       const kode = huruf.charCodeAt(0);
 
+
+      // ATBASH
+      // A → Z, B → Y, C → X, dan seterusnya.
+      if (cipherType === "atbash") {
+
+        if (kode >= 65 && kode <= 90) {
+
+          return String.fromCharCode(155 - kode);
+
+        }
+
+        if (kode >= 97 && kode <= 122) {
+
+          return String.fromCharCode(219 - kode);
+
+        }
+
+        return huruf;
+      }
+
+
+      // CAESAR CIPHER
       let jumlahGeser;
 
       if (mode === "encrypt") {
@@ -546,6 +659,15 @@
 
     function updateMapping() {
 
+      if (cipherType === "atbash") {
+
+        document.getElementById("mapping").textContent =
+          "A → Z   •   Atbash Cipher";
+
+        return;
+      }
+
+
       let pergeseran;
 
       if (mode === "encrypt") {
@@ -592,6 +714,7 @@
 
       alert("Pesan berhasil disalin ♡");
     }
+
 
   </script>
 
