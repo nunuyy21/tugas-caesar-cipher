@@ -120,6 +120,36 @@
       font-weight: 600;
     }
 
+    .key-control {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .key-control label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--purple-dark);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .key-control input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #e8dced;
+      border-radius: 11px;
+      background: white;
+      color: var(--purple-dark);
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .key-control input:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(155, 126, 222, 0.12);
+    }
+
     .cipher-choice select {
       min-width: 190px;
       padding: 9px 12px;
@@ -391,7 +421,19 @@
       <select id="cipherType" onchange="ubahCipher()">
         <option value="caesar">Caesar Cipher</option>
         <option value="atbash">Atbash</option>
+        <option value="vigenere">Vigenere Cipher</option>
       </select>
+
+      <div class="key-control" id="keyControl">
+        <label for="vigenereKey">Key Vigenere</label>
+        <input
+          id="vigenereKey"
+          type="text"
+          placeholder="Contoh: SUKSES"
+          autocomplete="off"
+          oninput="prosesCipher()"
+        >
+      </div>
     </div>
 
     <div class="settings" id="shiftSettings">
@@ -493,6 +535,9 @@
       const shiftSettings =
         document.getElementById("shiftSettings");
 
+      const keyControl =
+        document.getElementById("keyControl");
+
       const cipherName =
         document.getElementById("cipherName");
 
@@ -503,12 +548,21 @@
       if (cipherType === "atbash") {
 
         shiftSettings.style.display = "none";
+        keyControl.style.display = "none";
         cipherName.textContent = "Atbash";
         footer.textContent = "Atbash Cipher • Kriptografi";
+
+      } else if (cipherType === "vigenere") {
+
+        shiftSettings.style.display = "none";
+        keyControl.style.display = "block";
+        cipherName.textContent = "Vigenere Cipher";
+        footer.textContent = "Vigenere Cipher • Kriptografi";
 
       } else {
 
         shiftSettings.style.display = "flex";
+        keyControl.style.display = "none";
         cipherName.textContent = "Caesar Cipher";
         footer.textContent = "Caesar Cipher • Kriptografi";
 
@@ -576,26 +630,27 @@
 
 
       // ATBASH
-      // A → Z, B → Y, C → X, dan seterusnya.
       if (cipherType === "atbash") {
 
         if (kode >= 65 && kode <= 90) {
-
           return String.fromCharCode(155 - kode);
-
         }
 
         if (kode >= 97 && kode <= 122) {
-
           return String.fromCharCode(219 - kode);
-
         }
 
         return huruf;
       }
 
 
-      // CAESAR CIPHER
+      // VIGENERE
+      if (cipherType === "vigenere") {
+        return huruf;
+      }
+
+
+      // CAESAR
       let jumlahGeser;
 
       if (mode === "encrypt") {
@@ -627,6 +682,59 @@
     }
 
 
+    function prosesVigenere(teks, key) {
+
+      let hasil = "";
+      let posisiKey = 0;
+
+      for (let i = 0; i < teks.length; i++) {
+
+        const huruf = teks[i];
+        const kode = huruf.charCodeAt(0);
+
+        if (
+          (kode >= 65 && kode <= 90) ||
+          (kode >= 97 && kode <= 122)
+        ) {
+
+          const kodeDasar =
+            kode >= 65 && kode <= 90 ? 65 : 97;
+
+          const hurufKey =
+            key[posisiKey % key.length];
+
+          const kodeKey =
+            hurufKey.toUpperCase().charCodeAt(0) - 65;
+
+          const nilaiHuruf =
+            kode - kodeDasar;
+
+          let nilaiHasil;
+
+          if (mode === "encrypt") {
+            nilaiHasil =
+              (nilaiHuruf + kodeKey) % 26;
+          } else {
+            nilaiHasil =
+              (nilaiHuruf - kodeKey + 26) % 26;
+          }
+
+          hasil +=
+            String.fromCharCode(nilaiHasil + kodeDasar);
+
+          posisiKey++;
+
+        } else {
+
+          // Spasi dan tanda baca tidak mengubah posisi key.
+          hasil += huruf;
+        }
+      }
+
+      return hasil;
+    }
+
+
     function prosesCipher() {
 
       const teks =
@@ -645,10 +753,29 @@
       let hasil = "";
 
 
-      for (let i = 0; i < teks.length; i++) {
+      if (cipherType === "vigenere") {
 
-        hasil += geserHuruf(teks[i]);
+        const key =
+          document.getElementById("vigenereKey").value
+            .toUpperCase()
+            .replace(/[^A-Z]/g, "");
 
+        if (key === "") {
+
+          document.getElementById("resultText").textContent =
+            "Masukkan key Vigenere terlebih dahulu.";
+
+          updateMapping();
+          return;
+        }
+
+        hasil = prosesVigenere(teks, key);
+
+      } else {
+
+        for (let i = 0; i < teks.length; i++) {
+          hasil += geserHuruf(teks[i]);
+        }
       }
 
 
@@ -663,6 +790,22 @@
 
         document.getElementById("mapping").textContent =
           "A → Z   •   Atbash Cipher";
+
+        return;
+      }
+
+
+      if (cipherType === "vigenere") {
+
+        const key =
+          document.getElementById("vigenereKey").value
+            .toUpperCase()
+            .replace(/[^A-Z]/g, "");
+
+        document.getElementById("mapping").textContent =
+          key
+            ? "A + " + key[0] + "   •   Vigenere Cipher"
+            : "A + K   •   Masukkan Key Vigenere";
 
         return;
       }
@@ -702,7 +845,10 @@
         document.getElementById("resultText").textContent;
 
 
-      if (hasil === "Belum ada pesan...") {
+      if (
+        hasil === "Belum ada pesan..." ||
+        hasil === "Masukkan key Vigenere terlebih dahulu."
+      ) {
 
         alert("Belum ada hasil yang bisa disalin.");
 
