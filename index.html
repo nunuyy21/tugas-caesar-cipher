@@ -395,6 +395,34 @@
         font-size: 23px;
       }
     }
+
+    .wm-tools { margin-top: 22px; }
+    .wm-card {
+      padding: 18px; border: 1px solid #eadff3; border-radius: 16px;
+      background: #fcf9ff;
+    }
+    .wm-card h3 { margin: 0 0 8px; color: var(--purple-dark); font-size: 16px; }
+    .wm-card p { color: var(--muted); font-size: 12px; }
+    .wm-card label {
+      display: block; margin: 13px 0 6px; color: var(--purple-dark);
+      font-size: 12px; font-weight: 600;
+    }
+    .wm-card input[type="text"] {
+      width: 100%; padding: 11px; border: 1px solid #e5ddec;
+      border-radius: 10px; background: white; font-family: inherit;
+    }
+    .wm-card input[type="file"], .wm-card input[type="range"] {
+      max-width: 100%; font-family: inherit; font-size: 12px;
+    }
+    .wm-button {
+      margin: 12px 6px 0 0; padding: 11px 14px; border: 0;
+      border-radius: 11px; background: linear-gradient(135deg,var(--pink),var(--purple));
+      color: white; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .wmcanvas { display:block; max-width:100%; max-height:360px; margin:14px auto; border-radius:12px; }
+    .wmstatus { margin-top:12px; color:var(--muted); font-size:11px; overflow-wrap:anywhere; }
+    .wm-card hr { border:0; border-top:1px solid #eadff3; margin:18px 0; }
+
   </style>
 </head>
 
@@ -407,7 +435,7 @@
 
       <h1>Lavender Cipher</h1>
 
-      <p>Simple Cipher untuk pesan rahasia</p>
+      <p>Cipher & Watermark Foto</p>
     </div>
 
     <div class="identity">
@@ -422,6 +450,8 @@
         <option value="caesar">Caesar Cipher</option>
         <option value="atbash">Atbash</option>
         <option value="vigenere">Vigenere Cipher</option>
+        <option value="visible">Visible Watermark</option>
+        <option value="invisible">Invisible Watermark</option>
       </select>
 
       <div class="key-control" id="keyControl">
@@ -436,6 +466,7 @@
       </div>
     </div>
 
+    <div id="cipherTools">
     <div class="settings" id="shiftSettings">
 
       <div class="setting-text">
@@ -517,6 +548,41 @@
     <div class="footer">
       Caesar Cipher • Kriptografi
     </div>
+    </div>
+
+    <section id="watermarkTools" class="wm-tools" style="display:none;">
+      <div id="visibleTool" class="wm-card" style="display:none;">
+        <h3>Visible Watermark</h3>
+        <p>Tambahkan tulisan atau nama yang terlihat pada foto.</p>
+        <label for="vfile">Pilih foto</label>
+        <input id="vfile" type="file" accept="image/*">
+        <label for="vtext">Tulisan watermark</label>
+        <input id="vtext" type="text" maxlength="80" placeholder="Contoh: Nurul • Tugas Kriptografi">
+        <label for="vopacity">Transparansi tulisan</label>
+        <input id="vopacity" type="range" min="10" max="100" value="65">
+        <button type="button" class="wm-button" onclick="makeVisible()">Tampilkan Watermark</button>
+        <button type="button" class="wm-button" onclick="downloadVisible()">Unduh Foto PNG</button>
+        <canvas id="vc" class="wmcanvas" hidden></canvas>
+        <div id="vstatus" class="wmstatus">Pilih foto dan masukkan tulisan watermark.</div>
+      </div>
+
+      <div id="invisibleTool" class="wm-card" style="display:none;">
+        <h3>Invisible Watermark</h3>
+        <p>Sisipkan pesan tersembunyi ke dalam data piksel foto PNG.</p>
+        <label for="ifile">Pilih foto PNG</label>
+        <input id="ifile" type="file" accept="image/png">
+        <label for="itext">Pesan tersembunyi</label>
+        <input id="itext" type="text" maxlength="500" placeholder="Contoh: Foto milik Nurul">
+        <button type="button" class="wm-button" onclick="embedInvisible()">Sisipkan & Unduh PNG</button>
+        <div id="istatus" class="wmstatus">Pilih PNG untuk mulai.</div>
+        <hr>
+        <label for="xfile">Pilih PNG untuk membaca pesan</label>
+        <input id="xfile" type="file" accept="image/png">
+        <button type="button" class="wm-button" onclick="extractInvisible()">Baca Pesan Tersembunyi</button>
+        <div id="xstatus" class="wmstatus">Hasil pesan akan tampil di sini.</div>
+        <canvas id="ic" hidden></canvas>
+      </div>
+    </section>
 
   </div>
 
@@ -528,50 +594,43 @@
 
 
     function ubahCipher() {
+      cipherType = document.getElementById("cipherType").value;
+      const cipherTools = document.getElementById("cipherTools");
+      const watermarkTools = document.getElementById("watermarkTools");
+      const visibleTool = document.getElementById("visibleTool");
+      const invisibleTool = document.getElementById("invisibleTool");
+      const shiftSettings = document.getElementById("shiftSettings");
+      const keyControl = document.getElementById("keyControl");
+      const cipherName = document.getElementById("cipherName");
+      const footer = document.querySelector(".footer");
 
-      cipherType =
-        document.getElementById("cipherType").value;
+      const isWatermark = cipherType === "visible" || cipherType === "invisible";
+      cipherTools.style.display = isWatermark ? "none" : "block";
+      watermarkTools.style.display = isWatermark ? "block" : "none";
+      visibleTool.style.display = cipherType === "visible" ? "block" : "none";
+      invisibleTool.style.display = cipherType === "invisible" ? "block" : "none";
 
-      const shiftSettings =
-        document.getElementById("shiftSettings");
-
-      const keyControl =
-        document.getElementById("keyControl");
-
-      const cipherName =
-        document.getElementById("cipherName");
-
-      const footer =
-        document.querySelector(".footer");
-
+      if (isWatermark) return;
 
       if (cipherType === "atbash") {
-
         shiftSettings.style.display = "none";
         keyControl.style.display = "none";
-        cipherName.textContent = "Atbash";
+        cipherName.textContent = "Atbash Cipher";
         footer.textContent = "Atbash Cipher • Kriptografi";
-
       } else if (cipherType === "vigenere") {
-
         shiftSettings.style.display = "none";
         keyControl.style.display = "block";
         cipherName.textContent = "Vigenere Cipher";
         footer.textContent = "Vigenere Cipher • Kriptografi";
-
       } else {
-
         shiftSettings.style.display = "flex";
         keyControl.style.display = "none";
         cipherName.textContent = "Caesar Cipher";
         footer.textContent = "Caesar Cipher • Kriptografi";
-
       }
-
       updateMapping();
       prosesCipher();
     }
-
 
     function ubahShift(nilai) {
 
@@ -861,6 +920,118 @@
       alert("Pesan berhasil disalin ♡");
     }
 
+
+
+    // VISIBLE WATERMARK
+    let vReady = false, iReady = false;
+    function loadPic(file, callback) {
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { callback(img); URL.revokeObjectURL(url); };
+      img.onerror = () => { URL.revokeObjectURL(url); alert("Foto tidak dapat dibuka."); };
+      img.src = url;
+    }
+    document.getElementById("vfile").addEventListener("change", function () {
+      loadPic(this.files[0], img => {
+        const c = document.getElementById("vc");
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext("2d").drawImage(img, 0, 0);
+        c.hidden = false; vReady = true; makeVisible();
+      });
+    });
+    function makeVisible() {
+      if (!vReady) return;
+      const c = document.getElementById("vc"), ctx = c.getContext("2d");
+      const text = document.getElementById("vtext").value.trim() || "Watermark";
+      const alpha = Number(document.getElementById("vopacity").value) / 100;
+      ctx.save();
+      const size = Math.max(18, Math.round(c.width * 0.035));
+      ctx.font = `600 ${size}px Poppins, Arial`;
+      ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+      ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 3;
+      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+      ctx.fillText(text, c.width - size * .6, c.height - size * .6, c.width * .9);
+      ctx.restore();
+      document.getElementById("vstatus").textContent = "Watermark terlihat sudah ditambahkan. Silakan unduh foto.";
+    }
+    document.getElementById("vtext").addEventListener("input", makeVisible);
+    document.getElementById("vopacity").addEventListener("input", makeVisible);
+    function downloadVisible() {
+      if (!vReady) return alert("Pilih foto terlebih dahulu.");
+      const a = document.createElement("a");
+      a.download = "foto-visible-watermark.png";
+      a.href = document.getElementById("vc").toDataURL("image/png"); a.click();
+    }
+
+    // INVISIBLE WATERMARK: simple LSB steganography, intended for PNG files.
+    document.getElementById("ifile").addEventListener("change", function () {
+      loadPic(this.files[0], img => {
+        const c = document.getElementById("ic");
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext("2d").drawImage(img, 0, 0); iReady = true;
+        document.getElementById("istatus").textContent = "Foto siap. Masukkan pesan lalu sisipkan.";
+      });
+    });
+    function bytesToBits(bytes) {
+      const bits = [];
+      for (const b of bytes) for (let j = 7; j >= 0; j--) bits.push((b >> j) & 1);
+      return bits;
+    }
+    function bitsToBytes(bits) {
+      const bytes = [];
+      for (let i = 0; i + 7 < bits.length; i += 8) {
+        let n = 0; for (let j = 0; j < 8; j++) n = (n << 1) | bits[i + j];
+        bytes.push(n);
+      }
+      return new Uint8Array(bytes);
+    }
+    function embedInvisible() {
+      if (!iReady) return alert("Pilih foto PNG terlebih dahulu.");
+      const message = document.getElementById("itext").value;
+      if (!message.trim()) return alert("Masukkan pesan tersembunyi.");
+      const payload = new TextEncoder().encode(message);
+      if (payload.length > 65535) return alert("Pesan terlalu panjang.");
+      const header = new Uint8Array([76, 87, 77, 49, (payload.length >> 8) & 255, payload.length & 255]);
+      const bytes = new Uint8Array(header.length + payload.length);
+      bytes.set(header); bytes.set(payload, header.length);
+      const bits = bytesToBits(bytes), c = document.getElementById("ic");
+      const ctx = c.getContext("2d"), image = ctx.getImageData(0, 0, c.width, c.height);
+      if (bits.length > image.data.length / 4) {
+        document.getElementById("istatus").textContent = "Pesan terlalu panjang untuk ukuran foto ini."; return;
+      }
+      for (let i = 0; i < bits.length; i++) image.data[i * 4 + 2] = (image.data[i * 4 + 2] & 254) | bits[i];
+      ctx.putImageData(image, 0, 0);
+      const a = document.createElement("a"); a.download = "foto-invisible-watermark.png";
+      a.href = c.toDataURL("image/png"); a.click();
+      document.getElementById("istatus").textContent = "Pesan berhasil disisipkan dan PNG diunduh.";
+    }
+    function extractInvisible() {
+      const file = document.getElementById("xfile").files[0];
+      if (!file) return alert("Pilih PNG yang sudah diberi invisible watermark.");
+      loadPic(file, img => {
+        const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+        const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0);
+        const data = ctx.getImageData(0, 0, c.width, c.height).data;
+        function readBits(start, count) {
+          const bits = []; for (let i = start; i < start + count; i++) bits.push(data[i * 4 + 2] & 1);
+          return bitsToBytes(bits);
+        }
+        const header = readBits(0, 48);
+        if (header[0] !== 76 || header[1] !== 87 || header[2] !== 77 || header[3] !== 49) {
+          document.getElementById("xstatus").textContent = "Invisible watermark tidak ditemukan."; return;
+        }
+        const length = (header[4] << 8) | header[5];
+        if (!length || 48 + length * 8 > data.length / 4) {
+          document.getElementById("xstatus").textContent = "Data watermark tidak valid atau foto berubah."; return;
+        }
+        try {
+          document.getElementById("xstatus").textContent = "Pesan tersembunyi: " + new TextDecoder().decode(readBits(48, length * 8));
+        } catch {
+          document.getElementById("xstatus").textContent = "Pesan tidak dapat dibaca.";
+        }
+      });
+    }
 
   </script>
 
