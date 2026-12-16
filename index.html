@@ -420,6 +420,20 @@
       color: white; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .wmcanvas { display:block; max-width:100%; max-height:360px; margin:14px auto; border-radius:12px; }
+
+    .wm-field { margin: 12px 0; }
+    .wm-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px 14px; }
+    .wm-field input[type="text"] { width:100%; box-sizing:border-box; padding:11px; border:1px solid #e5ddec; border-radius:10px; font-family:inherit; }
+    .wm-field input[type="range"] { width:100%; accent-color:#9bdfb2; }
+    .wm-field input[type="color"] { width:100%; height:40px; padding:3px; border:1px solid #e5ddec; border-radius:9px; background:white; }
+    .wm-select { width:100%; padding:10px; border:1px solid #e5ddec; border-radius:10px; background:white; font-family:inherit; }
+    .wm-preview-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:18px; }
+    .wm-preview-panel { min-width:0; padding:12px; border:1px solid #e8def2; border-radius:12px; background:rgba(255,255,255,.55); }
+    .wm-preview-panel strong { display:block; color:var(--purple-dark); font-size:12px; margin-bottom:8px; }
+    .wm-empty { display:block; padding:35px 8px; text-align:center; color:var(--muted); font-size:11px; }
+    .wm-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+    .wmcanvas { width:100%; height:auto; max-height:380px; object-fit:contain; background:#f4f0f8; }
+
     .wmstatus { margin-top:12px; color:var(--muted); font-size:11px; overflow-wrap:anywhere; }
     .wm-card hr { border:0; border-top:1px solid #eadff3; margin:18px 0; }
 
@@ -552,18 +566,61 @@
 
     <section id="watermarkTools" class="wm-tools" style="display:none;">
       <div id="visibleTool" class="wm-card" style="display:none;">
-        <h3>Visible Watermark</h3>
-        <p>Tambahkan tulisan atau nama yang terlihat pada foto.</p>
-        <label for="vfile">Pilih foto</label>
-        <input id="vfile" type="file" accept="image/*">
-        <label for="vtext">Tulisan watermark</label>
-        <input id="vtext" type="text" maxlength="80" placeholder="Contoh: Nurul • Tugas Kriptografi">
-        <label for="vopacity">Transparansi tulisan</label>
-        <input id="vopacity" type="range" min="10" max="100" value="65">
-        <button type="button" class="wm-button" onclick="makeVisible()">Tampilkan Watermark</button>
-        <button type="button" class="wm-button" onclick="downloadVisible()">Unduh Foto PNG</button>
-        <canvas id="vc" class="wmcanvas" hidden></canvas>
-        <div id="vstatus" class="wmstatus">Pilih foto dan masukkan tulisan watermark.</div>
+        <h3>Visible Watermark Foto (Custom & Reversible)</h3>
+        <p>Atur tulisan watermark sesuai keinginan. Preview asli tetap disimpan, jadi pengaturan bisa diubah atau dikembalikan sebelum mengunduh hasil.</p>
+
+        <div class="wm-field">
+          <label for="vtext">Tulisan Watermark</label>
+          <input id="vtext" type="text" maxlength="100" placeholder="Contoh: Foto - Nurul Farahdillah">
+        </div>
+        <div class="wm-grid">
+          <div class="wm-field">
+            <label for="vsize">Ukuran Teks: <span id="vsizeValue">28 px</span></label>
+            <input id="vsize" type="range" min="10" max="100" value="28">
+          </div>
+          <div class="wm-field">
+            <label for="vopacity">Transparansi: <span id="vopacityValue">55%</span></label>
+            <input id="vopacity" type="range" min="5" max="100" value="55">
+          </div>
+          <div class="wm-field">
+            <label for="vspacing">Kerapatan Teks: <span id="vspacingValue">220 px</span></label>
+            <input id="vspacing" type="range" min="100" max="500" value="220">
+          </div>
+          <div class="wm-field">
+            <label for="vcolor">Warna Watermark</label>
+            <input id="vcolor" type="color" value="#ffffff">
+          </div>
+        </div>
+        <div class="wm-field">
+          <label for="vstyle">Pola Watermark</label>
+          <select id="vstyle" class="wm-select">
+            <option value="repeat">Berulang diagonal (penuh foto)</option>
+            <option value="single">Satu tulisan di tengah</option>
+            <option value="corner">Satu tulisan di pojok kanan bawah</option>
+          </select>
+        </div>
+        <div class="wm-field">
+          <label for="vfile">A. Upload Foto Asli</label>
+          <input id="vfile" type="file" accept="image/*">
+        </div>
+        <div class="wm-preview-grid">
+          <div class="wm-preview-panel">
+            <strong>Foto Asli</strong>
+            <canvas id="voriginal" class="wmcanvas" hidden></canvas>
+            <span id="voriginalEmpty" class="wm-empty">Foto asli akan tampil di sini.</span>
+          </div>
+          <div class="wm-preview-panel">
+            <strong>B. Live Preview Watermark</strong>
+            <canvas id="vc" class="wmcanvas" hidden></canvas>
+            <span id="vpreviewEmpty" class="wm-empty">Hasil watermark akan tampil di sini.</span>
+          </div>
+        </div>
+        <div class="wm-actions">
+          <button type="button" class="wm-button" onclick="makeVisible()">Terapkan Watermark</button>
+          <button type="button" class="wm-button" onclick="resetVisible()">Reset Pengaturan</button>
+          <button type="button" class="wm-button" onclick="downloadVisible()">Unduh Hasil PNG</button>
+        </div>
+        <div id="vstatus" class="wmstatus">Upload foto untuk mulai membuat visible watermark.</div>
       </div>
 
       <div id="invisibleTool" class="wm-card" style="display:none;">
@@ -922,46 +979,125 @@
 
 
 
-    // VISIBLE WATERMARK
-    let vReady = false, iReady = false;
+
+    // Shared image loader for both visible and invisible watermark tools.
     function loadPic(file, callback) {
       if (!file) return;
-      const url = URL.createObjectURL(file);
+      const objectUrl = URL.createObjectURL(file);
       const img = new Image();
-      img.onload = () => { callback(img); URL.revokeObjectURL(url); };
-      img.onerror = () => { URL.revokeObjectURL(url); alert("Foto tidak dapat dibuka."); };
-      img.src = url;
+      img.onload = function () {
+        callback(img);
+        URL.revokeObjectURL(objectUrl);
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(objectUrl);
+        alert("Foto gagal dibuka. Coba gunakan file JPG atau PNG.");
+      };
+      img.src = objectUrl;
     }
+
+    // VISIBLE WATERMARK - non-destructive preview from the original image.
+    let vReady = false;
+    let vOriginalImage = null;
+
     document.getElementById("vfile").addEventListener("change", function () {
-      loadPic(this.files[0], img => {
-        const c = document.getElementById("vc");
-        c.width = img.naturalWidth; c.height = img.naturalHeight;
-        c.getContext("2d").drawImage(img, 0, 0);
-        c.hidden = false; vReady = true; makeVisible();
+      const file = this.files[0];
+      if (!file) return;
+      loadPic(file, img => {
+        vOriginalImage = img;
+        vReady = true;
+        const original = document.getElementById("voriginal");
+        original.width = img.naturalWidth;
+        original.height = img.naturalHeight;
+        original.getContext("2d").drawImage(img, 0, 0);
+        original.hidden = false;
+        document.getElementById("voriginalEmpty").hidden = true;
+        document.getElementById("vpreviewEmpty").hidden = true;
+
+        const result = document.getElementById("vc");
+        result.width = img.naturalWidth;
+        result.height = img.naturalHeight;
+        result.hidden = false;
+        makeVisible();
       });
     });
+
     function makeVisible() {
-      if (!vReady) return;
-      const c = document.getElementById("vc"), ctx = c.getContext("2d");
+      if (!vReady || !vOriginalImage) {
+        document.getElementById("vstatus").textContent = "Upload foto asli terlebih dahulu.";
+        return;
+      }
+
+      const canvas = document.getElementById("vc");
+      const ctx = canvas.getContext("2d");
       const text = document.getElementById("vtext").value.trim() || "Watermark";
-      const alpha = Number(document.getElementById("vopacity").value) / 100;
+      const fontSize = Number(document.getElementById("vsize").value);
+      const opacity = Number(document.getElementById("vopacity").value) / 100;
+      const spacing = Number(document.getElementById("vspacing").value);
+      const color = document.getElementById("vcolor").value;
+      const style = document.getElementById("vstyle").value;
+
+      // Always redraw from the untouched original, preventing stacked watermarks.
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(vOriginalImage, 0, 0, canvas.width, canvas.height);
       ctx.save();
-      const size = Math.max(18, Math.round(c.width * 0.035));
-      ctx.font = `600 ${size}px Poppins, Arial`;
-      ctx.textAlign = "right"; ctx.textBaseline = "bottom";
-      ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 3;
-      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
-      ctx.fillText(text, c.width - size * .6, c.height - size * .6, c.width * .9);
+      ctx.globalAlpha = opacity;
+      ctx.fillStyle = color;
+      ctx.font = `600 ${fontSize}px Arial, sans-serif`;
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = color === "#ffffff" ? "rgba(0,0,0,.35)" : "rgba(255,255,255,.25)";
+      ctx.shadowBlur = Math.max(1, fontSize * 0.08);
+
+      if (style === "repeat") {
+        ctx.textAlign = "center";
+        const diagonal = Math.sqrt(canvas.width * canvas.width + canvas.height * canvas.height);
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate(-Math.PI / 6);
+        for (let y = -diagonal; y <= diagonal; y += spacing) {
+          for (let x = -diagonal; x <= diagonal; x += spacing * 2.2) {
+            ctx.fillText(text, x, y, spacing * 2.05);
+          }
+        }
+      } else if (style === "single") {
+        ctx.textAlign = "center";
+        ctx.fillText(text, canvas.width / 2, canvas.height / 2, canvas.width * 0.9);
+      } else {
+        ctx.textAlign = "right";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(text, canvas.width - 18, canvas.height - 18, canvas.width * 0.9);
+      }
       ctx.restore();
-      document.getElementById("vstatus").textContent = "Watermark terlihat sudah ditambahkan. Silakan unduh foto.";
+
+      document.getElementById("vsizeValue").textContent = fontSize + " px";
+      document.getElementById("vopacityValue").textContent = Math.round(opacity * 100) + "%";
+      document.getElementById("vspacingValue").textContent = spacing + " px";
+      document.getElementById("vstatus").textContent =
+        "Live preview berhasil diperbarui. Foto asli tidak diubah; unduh PNG jika hasilnya sudah sesuai.";
     }
-    document.getElementById("vtext").addEventListener("input", makeVisible);
-    document.getElementById("vopacity").addEventListener("input", makeVisible);
+
+    function resetVisible() {
+      document.getElementById("vtext").value = "";
+      document.getElementById("vsize").value = 28;
+      document.getElementById("vopacity").value = 55;
+      document.getElementById("vspacing").value = 220;
+      document.getElementById("vcolor").value = "#ffffff";
+      document.getElementById("vstyle").value = "repeat";
+      if (vReady) makeVisible();
+      else document.getElementById("vstatus").textContent = "Pengaturan dikembalikan ke awal.";
+    }
+
+    ["vtext", "vsize", "vopacity", "vspacing", "vcolor", "vstyle"].forEach(id => {
+      document.getElementById(id).addEventListener("input", makeVisible);
+      document.getElementById(id).addEventListener("change", makeVisible);
+    });
+
     function downloadVisible() {
-      if (!vReady) return alert("Pilih foto terlebih dahulu.");
+      if (!vReady) return alert("Upload foto asli terlebih dahulu.");
+      makeVisible();
       const a = document.createElement("a");
       a.download = "foto-visible-watermark.png";
-      a.href = document.getElementById("vc").toDataURL("image/png"); a.click();
+      a.href = document.getElementById("vc").toDataURL("image/png");
+      a.click();
     }
 
     // INVISIBLE WATERMARK: simple LSB steganography, intended for PNG files.
