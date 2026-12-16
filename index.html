@@ -466,6 +466,7 @@
         <option value="vigenere">Vigenere Cipher</option>
         <option value="visible">Visible Watermark</option>
         <option value="invisible">Invisible Watermark</option>
+        <option value="steganography">Steganografi (LSB)</option>
       </select>
 
       <div class="key-control" id="keyControl">
@@ -641,6 +642,36 @@
       </div>
     </section>
 
+    <section id="steganographyTool" class="wm-tools" style="display:none;">
+      <div class="wm-card">
+        <h3>Steganografi Gambar (Metode LSB)</h3>
+        <p>Sembunyikan pesan teks ke dalam bit paling rendah (Least Significant Bit) pada kanal warna biru foto. Pesan tidak terlihat saat foto dibuka biasa. Gunakan PNG agar data tidak rusak karena kompresi.</p>
+
+        <label for="stegoEncodeFile">A. Pilih Foto PNG untuk Menyembunyikan Pesan</label>
+        <input id="stegoEncodeFile" type="file" accept="image/png">
+
+        <label for="stegoMessage">B. Pesan Rahasia</label>
+        <textarea id="stegoMessage" maxlength="2000" placeholder="Tulis pesan rahasia di sini..." style="height:100px;"></textarea>
+
+        <div class="wm-actions">
+          <button type="button" class="wm-button" onclick="encodeStego()">Sembunyikan & Unduh PNG</button>
+        </div>
+        <div id="stegoEncodeStatus" class="wmstatus">Pilih gambar PNG dan tulis pesan rahasia.</div>
+
+        <hr>
+
+        <h3>Ekstraksi Pesan</h3>
+        <p>Unggah kembali PNG yang sudah diproses untuk membaca pesan yang disembunyikan.</p>
+        <label for="stegoDecodeFile">C. Pilih Foto PNG untuk Ekstraksi</label>
+        <input id="stegoDecodeFile" type="file" accept="image/png">
+        <div class="wm-actions">
+          <button type="button" class="wm-button" onclick="decodeStego()">Ekstrak Pesan</button>
+        </div>
+        <div id="stegoDecodeResult" class="wmstatus">Pesan hasil ekstraksi akan tampil di sini.</div>
+        <canvas id="stegoCanvas" hidden></canvas>
+      </div>
+    </section>
+
   </div>
 
   <script>
@@ -656,18 +687,26 @@
       const watermarkTools = document.getElementById("watermarkTools");
       const visibleTool = document.getElementById("visibleTool");
       const invisibleTool = document.getElementById("invisibleTool");
+      const steganographyTool = document.getElementById("steganographyTool");
       const shiftSettings = document.getElementById("shiftSettings");
       const keyControl = document.getElementById("keyControl");
       const cipherName = document.getElementById("cipherName");
       const footer = document.querySelector(".footer");
 
       const isWatermark = cipherType === "visible" || cipherType === "invisible";
-      cipherTools.style.display = isWatermark ? "none" : "block";
+      const isSteganography = cipherType === "steganography";
+      cipherTools.style.display = (isWatermark || isSteganography) ? "none" : "block";
       watermarkTools.style.display = isWatermark ? "block" : "none";
       visibleTool.style.display = cipherType === "visible" ? "block" : "none";
       invisibleTool.style.display = cipherType === "invisible" ? "block" : "none";
+      steganographyTool.style.display = isSteganography ? "block" : "none";
 
-      if (isWatermark) return;
+      if (isWatermark || isSteganography) {
+        cipherName.textContent = isSteganography ? "Steganografi LSB" :
+          (cipherType === "visible" ? "Visible Watermark" : "Invisible Watermark");
+        footer.textContent = isSteganography ? "Steganografi • LSB" : "Watermark Foto";
+        return;
+      }
 
       if (cipherType === "atbash") {
         shiftSettings.style.display = "none";
@@ -1165,6 +1204,138 @@
           document.getElementById("xstatus").textContent = "Pesan tersembunyi: " + new TextDecoder().decode(readBits(48, length * 8));
         } catch {
           document.getElementById("xstatus").textContent = "Pesan tidak dapat dibaca.";
+        }
+      });
+    }
+
+
+    // STEGANOGRAFI LSB: stores a length header followed by UTF-8 message bytes.
+    function encodeStego() {
+      const file = document.getElementById("stegoEncodeFile").files[0];
+      const message = document.getElementById("stegoMessage").value;
+      const status = document.getElementById("stegoEncodeStatus");
+
+      if (!file) {
+        status.textContent = "Pilih foto PNG terlebih dahulu.";
+        return;
+      }
+      if (file.type !== "image/png") {
+        status.textContent = "Gunakan file PNG agar pesan tidak rusak.";
+        return;
+      }
+      if (!message.trim()) {
+        status.textContent = "Masukkan pesan rahasia terlebih dahulu.";
+        return;
+      }
+
+      loadPic(file, img => {
+        const canvas = document.getElementById("stegoCanvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+        const payload = new TextEncoder().encode(message);
+        // Header: magic "STG1" (4 bytes) + payload length (4 bytes, big-endian).
+        const header = new Uint8Array([
+          83, 84, 71, 49,
+          (payload.length >>> 24) & 255,
+          (payload.length >>> 16) & 255,
+          (payload.length >>> 8) & 255,
+          payload.length & 255
+        ]);
+        const bytes = new Uint8Array(header.length + payload.length);
+        bytes.set(header);
+        bytes.set(payload, header.length);
+
+        const capacity = Math.floor(image.data.length / 4);
+        if (bytes.length * 8 > capacity) {
+          status.textContent = "Pesan terlalu panjang untuk foto ini. Gunakan foto beresolusi lebih besar atau pesan lebih pendek.";
+          return;
+        }
+
+        let bitIndex = 0;
+        for (let i = 0; i < bytes.length; i++) {
+          for (let bit = 7; bit >= 0; bit--) {
+            const value = (bytes[i] >>> bit) & 1;
+            const pixelIndex = bitIndex * 4;
+            image.data[pixelIndex + 2] = (image.data[pixelIndex + 2] & 254) | value;
+            bitIndex++;
+          }
+        }
+
+        ctx.putImageData(image, 0, 0);
+        const link = document.createElement("a");
+        link.download = "foto-steganografi.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        status.textContent = "Berhasil! Pesan disembunyikan ke dalam PNG dan file hasilnya sudah diunduh. Jangan ubah ke JPG atau kompres ulang.";
+      });
+    }
+
+    function decodeStego() {
+      const file = document.getElementById("stegoDecodeFile").files[0];
+      const output = document.getElementById("stegoDecodeResult");
+      if (!file) {
+        output.textContent = "Pilih PNG hasil steganografi terlebih dahulu.";
+        return;
+      }
+      if (file.type !== "image/png") {
+        output.textContent = "Gunakan file PNG hasil steganografi.";
+        return;
+      }
+
+      loadPic(file, img => {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        const totalBits = Math.floor(data.length / 4);
+
+        function readBytes(startBit, byteCount) {
+          const result = new Uint8Array(byteCount);
+          for (let i = 0; i < byteCount; i++) {
+            let value = 0;
+            for (let bit = 0; bit < 8; bit++) {
+              const pixel = (startBit + i * 8 + bit) * 4;
+              value = (value << 1) | (data[pixel + 2] & 1);
+            }
+            result[i] = value;
+          }
+          return result;
+        }
+
+        if (totalBits < 64) {
+          output.textContent = "Foto terlalu kecil atau tidak berisi pesan steganografi.";
+          return;
+        }
+
+        const header = readBytes(0, 8);
+        if (header[0] !== 83 || header[1] !== 84 || header[2] !== 71 || header[3] !== 49) {
+          output.textContent = "Pesan steganografi tidak ditemukan pada foto ini.";
+          return;
+        }
+
+        const length = (
+          header[4] * 16777216 +
+          header[5] * 65536 +
+          header[6] * 256 +
+          header[7]
+        );
+
+        if (length <= 0 || (8 + length) * 8 > totalBits) {
+          output.textContent = "Data pesan tidak valid atau gambar telah berubah.";
+          return;
+        }
+
+        try {
+          const payload = readBytes(64, length);
+          output.textContent = "Pesan rahasia ditemukan: " + new TextDecoder("utf-8", { fatal: true }).decode(payload);
+        } catch (error) {
+          output.textContent = "Pesan tidak dapat dibaca. Pastikan menggunakan PNG asli hasil steganografi.";
         }
       });
     }
